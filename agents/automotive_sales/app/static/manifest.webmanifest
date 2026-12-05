@@ -1,0 +1,14 @@
+{
+  "name": "Car Ads",
+  "short_name": "Car Ads",
+  "description": "Turn vehicle photos and a dealer listing screenshot into a ready-to-post Marketplace ad.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

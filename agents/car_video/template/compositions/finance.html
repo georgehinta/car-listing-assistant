@@ -1,0 +1,314 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #finance-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1560px;
+      overflow: hidden;
+    }
+    #finance-a,
+    #finance-b,
+    #finance-c {
+      position: absolute;
+      inset: 0;
+    }
+    #finance-b,
+    #finance-c {
+      opacity: 0;
+    }
+    #finance-a-cam,
+    #finance-b-cam,
+    #finance-c-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+    }
+    #finance-a-photo,
+    #finance-b-photo,
+    #finance-c-photo {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 1170px;
+      height: 1560px;
+      object-fit: contain;
+      object-position: 50% 72%;
+      background: #000;
+    }
+    #finance-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+    }
+    #finance-panel {
+      position: absolute;
+      left: 120px;
+      top: 296px;
+      padding: 22px 40px 24px;
+      background: var(--panel-strong);
+      border-radius: var(--radius-panel);
+    }
+    #finance-kicker {
+      width: max-content;
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(40px * var(--body-scale));
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    /* The payment and its terms share a line, "$200 (OAC)"; the terms drop under the payment if both don't fit. */
+    #finance-price {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 22px;
+      max-width: 688px;
+      margin-top: 6px;
+      transform-origin: 0% 50%;
+    }
+    #finance-amount {
+      width: max-content;
+      font-family: var(--font-display);
+      font-weight: var(--display-weight);
+      font-size: calc(180px * var(--display-scale));
+      line-height: calc(var(--display-leading) * 0.91);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    #finance-terms {
+      width: max-content;
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(52px * var(--body-scale));
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    #finance-down {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      margin-top: 10px;
+      min-height: 64px;
+      padding: 0 24px;
+      background: var(--accent);
+      border-radius: var(--radius-tag);
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(42px * var(--body-scale));
+      line-height: 1.15;
+      color: var(--on-accent);
+      white-space: nowrap;
+      transform-origin: 0% 50%;
+    }
+    #finance-kicker:empty,
+    #finance-amount:empty,
+    #finance-terms:empty,
+    #finance-down:empty {
+      display: none;
+    }
+    #finance-price:not(:has(p:not(:empty))) {
+      display: none;
+    }
+    /* Anchored to the bottom of the safe area (y 1240), so a taller font grows it upward. */
+    #finance-note {
+      position: absolute;
+      left: 120px;
+      bottom: 760px;   /* clear of the full-price tag in the corner */
+      padding: 20px 32px 22px;
+      background: var(--panel-strong);
+      border-radius: var(--radius-panel);
+    }
+    #finance-note:not(:has(p:not(:empty))) {
+      display: none;
+    }
+    #finance-note-1,
+    #finance-note-2,
+    #finance-note-3 {
+      width: max-content;
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(40px * var(--body-scale));
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    #finance-note-3 {
+      color: var(--accent);
+    }
+    #finance-note-1:empty,
+    #finance-note-2:empty,
+    #finance-note-3:empty {
+      display: none;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="finance"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"photo_a","type":"string","label":"Photo A","default":"assets/photos/slot-6.jpg"},{"id":"photo_b","type":"string","label":"Photo B","default":"assets/photos/slot-7.jpg"},{"id":"photo_c","type":"string","label":"Photo C","default":"assets/photos/slot-8.jpg"},{"id":"kicker","type":"string","label":"Payment intro","default":"PAYMENTS AS LOW AS"},{"id":"amount","type":"string","label":"Payment","default":"$99"},{"id":"terms","type":"string","label":"Payment terms","default":"(OAC)"},{"id":"down","type":"string","label":"Down payment","default":"$0 DOWN"},{"id":"note_1","type":"string","label":"Note line 1","default":"INTERNATIONAL LICENSE"},{"id":"note_2","type":"string","label":"Note line 2","default":"OR LOW CREDIT?"},{"id":"note_3","type":"string","label":"Note line 3","default":"NO PROBLEM."}]'
+  >
+    <div id="finance-win">
+      <div id="finance-a">
+        <div id="finance-a-cam" data-layout-allow-overflow>
+          <img id="finance-a-photo" src="assets/photos/slot-6.jpg" data-var-src="photo_a" alt="The car, sixth shot" />
+        </div>
+      </div>
+      <div id="finance-b">
+        <div id="finance-b-cam" data-layout-allow-overflow>
+          <img id="finance-b-photo" src="assets/photos/slot-7.jpg" data-var-src="photo_b" alt="The car, seventh shot" />
+        </div>
+      </div>
+      <div id="finance-c">
+        <div id="finance-c-cam" data-layout-allow-overflow>
+          <img id="finance-c-photo" src="assets/photos/slot-8.jpg" data-var-src="photo_c" alt="The car, eighth shot" />
+        </div>
+      </div>
+      <div id="finance-flood" data-layout-allow-overflow></div>
+    </div>
+    <div id="finance-panel">
+      <p id="finance-kicker" data-var-text="kicker" data-fit="688" data-fit-min="26">PAYMENTS AS LOW AS</p>
+      <div id="finance-price">
+        <p id="finance-amount" data-var-text="amount" data-fit="688" data-fit-min="72">$99</p>
+        <p id="finance-terms" data-var-text="terms" data-fit="688" data-fit-min="26">(OAC)</p>
+      </div>
+      <p id="finance-down" data-var-text="down" data-fit="688" data-fit-min="26">$0 DOWN</p>
+    </div>
+    <div id="finance-note">
+      <p id="finance-note-1" data-var-text="note_1" data-fit="704" data-fit-min="26">INTERNATIONAL LICENSE</p>
+      <p id="finance-note-2" data-var-text="note_2" data-fit="704" data-fit-min="26">OR LOW CREDIT?</p>
+      <p id="finance-note-3" data-var-text="note_3" data-fit="704" data-fit-min="26">NO PROBLEM.</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Fit each [data-fit] line to data-fit px (padding included). A scene that starts later is
+      // hidden while this runs, so the text is measured on an off-screen probe with the same font.
+      // Shrink to data-fit-min; past that, wrap whole words onto data-fit-lines lines (at least two).
+      function fitLines(scope) {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-20000px;top:0;visibility:hidden;width:max-content;";
+        document.body.appendChild(probe);
+        scope.querySelectorAll("[data-fit]").forEach(function (el) {
+          var text = el.textContent.trim();
+          if (!text) return;
+          var css = getComputedStyle(el);
+          var base = parseFloat(css.fontSize);
+          var room = Number(el.getAttribute("data-fit")) - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0);
+          var min = Number(el.getAttribute("data-fit-min") || 24);
+          var lines = Math.max(2, Number(el.getAttribute("data-fit-lines") || 1));
+          probe.style.fontFamily = css.fontFamily;
+          probe.style.fontWeight = css.fontWeight;
+          probe.style.letterSpacing = (parseFloat(css.letterSpacing) || 0) / base + "em";
+          probe.style.lineHeight = css.lineHeight === "normal" ? "normal" : parseFloat(css.lineHeight) / base;
+          probe.style.whiteSpace = "nowrap";
+          probe.style.width = "max-content";
+          probe.textContent = text;
+          var size = base;
+          var measure = function (px) {
+            probe.style.fontSize = px + "px";
+            return probe.scrollWidth;
+          };
+          while (measure(size) > room && size > min) size = Math.max(min, size - 2);
+          if (measure(size) <= room) {
+            if (size !== base) el.style.fontSize = size + "px";
+            return;
+          }
+          // Too long for one line: whole words on up to `lines` balanced lines, as large as fits.
+          var words = text.split(/\s+/);
+          var fill = function (node) {
+            node.textContent = "";
+            words.forEach(function (word, i) {
+              var span = document.createElement("span");
+              span.style.whiteSpace = "nowrap";
+              span.textContent = word;
+              if (i) node.appendChild(document.createTextNode(" "));
+              node.appendChild(span);
+            });
+          };
+          size = Number(el.getAttribute("data-fit-lines") || 1) > 1 ? base : min;
+          var fits = function (px) {
+            probe.style.whiteSpace = "nowrap";
+            probe.style.width = "max-content";
+            probe.textContent = "M";
+            probe.style.fontSize = px + "px";
+            var one = probe.offsetHeight;
+            fill(probe);
+            probe.style.whiteSpace = "normal";
+            probe.style.width = room + "px";
+            probe.style.textWrap = "balance";
+            return probe.scrollWidth <= room && probe.offsetHeight <= one * lines + 1;
+          };
+          while (!fits(size) && size > 12) size -= 2;
+          fill(el);
+          el.style.whiteSpace = "normal";
+          el.style.width = Number(el.getAttribute("data-fit")) + "px";
+          el.style.textWrap = "balance";
+          el.style.fontSize = size + "px";
+        });
+        probe.remove();
+      }
+      function build() {
+        fitLines(document.getElementById("finance-panel"));
+        fitLines(document.getElementById("finance-note"));
+        var tl = gsap.timeline({ paused: true });
+        // The accent flood keeps rising and leaves through the top, uncovering the cabin.
+        tl.fromTo("#finance-flood", { yPercent: 0 }, { yPercent: -100, duration: 0.35, ease: "power3.out" }, 0);
+        // Three cabin shots, hard cuts, alternating push and pull.
+        tl.fromTo("#finance-a-cam", { scale: 1 }, { scale: 1.05, duration: 1.6, ease: "none" }, 0);
+        tl.fromTo("#finance-b", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 1.6);
+        tl.fromTo("#finance-b-cam", { scale: 1.05 }, { scale: 1, duration: 1.6, ease: "none" }, 1.6);
+        tl.fromTo("#finance-c", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 3.2);
+        tl.fromTo("#finance-c-cam", { scale: 1 }, { scale: 1.05, duration: 1.6, ease: "none" }, 3.2);
+        // Payment card: the panel arrives, the payment and its terms land large and settle, the down chip pops.
+        tl.fromTo("#finance-panel", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.28);
+        tl.fromTo(
+          "#finance-kicker",
+          { opacity: 0, filter: "blur(8px)" },
+          { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" },
+          0.32,
+        );
+        tl.fromTo(
+          "#finance-price",
+          { opacity: 0, scale: 1.18, filter: "blur(12px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out" },
+          0.45,
+        );
+        tl.fromTo(
+          "#finance-down",
+          { opacity: 0, scale: 0.7 },
+          { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
+          0.85,
+        );
+        // The note blurs in line by line.
+        tl.fromTo("#finance-note", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 1.1);
+        tl.fromTo(
+          ["#finance-note-1", "#finance-note-2", "#finance-note-3"],
+          { opacity: 0, filter: "blur(8px)" },
+          { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.1 },
+          1.14,
+        );
+        // Leave clean before the iris into the contact card.
+        tl.fromTo(
+          ["#finance-panel", "#finance-note"],
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in", immediateRender: false },
+          4.56,
+        );
+        window.__timelines["finance"] = tl;
+      }
+      build();
+    })();
+  </script>
+</template>

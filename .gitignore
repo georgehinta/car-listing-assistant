@@ -1,0 +1,65 @@
+# ---- Credentials and secrets ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets/
+*.secret
+cookies*.json
+
+# ---- Drafts, photos, listings and anything about customers ----
+data/
+outputs/
+logs/
+*.csv
+*.xlsx
+*.xls
+!tests/fixtures/**
+
+# ---- Local databases ----
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- Model files ----
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# ---- Generated output ----
+*.log
+benchmarks/results/
+screenshots/
+!tests/fixtures/screenshots/
+*.mp4
+*.mov
+*.wav
+!agents/car_video/template/assets/**
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ---- Node (the video maker runs HyperFrames through npx) ----
+node_modules/
+
+# ---- Editors and OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,220 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #drive-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1560px;
+      overflow: hidden;
+    }
+    #drive-prev,
+    #drive-a,
+    #drive-b {
+      position: absolute;
+      inset: 0;
+    }
+    /* The opening shot's last frame, held under the wipe. */
+    #drive-prev {
+      transform: scale(1.05);
+      transform-origin: 50% 35%;
+    }
+    #drive-b {
+      opacity: 0;
+    }
+    #drive-a-cam,
+    #drive-b-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+    }
+    #drive-prev-photo,
+    #drive-a-photo,
+    #drive-b-photo {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 1170px;
+      height: 1560px;
+      object-fit: contain;
+      object-position: 50% 72%;
+      background: #000;
+    }
+    #drive-dip {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+    }
+    #drive-chips {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    #drive-f1,
+    #drive-f2 {
+      min-height: 92px;
+      padding: 0 34px 0 28px;
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border-left: 12px solid var(--accent);
+      border-radius: var(--radius-chip);
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(50px * var(--body-scale));
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    #drive-f1-text,
+    #drive-f2-text {
+      display: block;
+      width: max-content;
+      white-space: nowrap;
+    }
+    #drive-f1:has(#drive-f1-text:empty),
+    #drive-f2:has(#drive-f2-text:empty) {
+      display: none;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="drive"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"previous_photo","type":"string","label":"Previous shot (held under the wipe)","default":"assets/photos/slot-1.jpg"},{"id":"photo_a","type":"string","label":"Photo A","default":"assets/photos/slot-2.jpg"},{"id":"photo_b","type":"string","label":"Photo B","default":"assets/photos/slot-3.jpg"},{"id":"feature_1","type":"string","label":"Feature 1","default":"ALL-WHEEL DRIVE"},{"id":"feature_2","type":"string","label":"Feature 2","default":"HEATED SEATS"}]'
+  >
+    <div id="drive-win">
+      <div id="drive-prev" data-layout-allow-overflow>
+        <img id="drive-prev-photo" src="assets/photos/slot-1.jpg" data-var-src="previous_photo" alt="" />
+      </div>
+      <div id="drive-a">
+        <div id="drive-a-cam" data-layout-allow-overflow>
+          <img id="drive-a-photo" src="assets/photos/slot-2.jpg" data-var-src="photo_a" alt="The car, second shot" />
+        </div>
+      </div>
+      <div id="drive-b">
+        <div id="drive-b-cam" data-layout-allow-overflow>
+          <img id="drive-b-photo" src="assets/photos/slot-3.jpg" data-var-src="photo_b" alt="The car, third shot" />
+        </div>
+      </div>
+      <div id="drive-dip"></div>
+    </div>
+    <div id="drive-chips">
+      <div id="drive-f1">
+        <span id="drive-f1-text" data-var-text="feature_1" data-fit="694" data-fit-min="30">ALL-WHEEL DRIVE</span>
+      </div>
+      <div id="drive-f2">
+        <span id="drive-f2-text" data-var-text="feature_2" data-fit="694" data-fit-min="30">HEATED SEATS</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Fit each [data-fit] line to data-fit px (padding included). A scene that starts later is
+      // hidden while this runs, so the text is measured on an off-screen probe with the same font.
+      // Shrink to data-fit-min; past that, wrap whole words onto data-fit-lines lines (at least two).
+      function fitLines(scope) {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-20000px;top:0;visibility:hidden;width:max-content;";
+        document.body.appendChild(probe);
+        scope.querySelectorAll("[data-fit]").forEach(function (el) {
+          var text = el.textContent.trim();
+          if (!text) return;
+          var css = getComputedStyle(el);
+          var base = parseFloat(css.fontSize);
+          var room = Number(el.getAttribute("data-fit")) - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0);
+          var min = Number(el.getAttribute("data-fit-min") || 24);
+          var lines = Math.max(2, Number(el.getAttribute("data-fit-lines") || 1));
+          probe.style.fontFamily = css.fontFamily;
+          probe.style.fontWeight = css.fontWeight;
+          probe.style.letterSpacing = (parseFloat(css.letterSpacing) || 0) / base + "em";
+          probe.style.lineHeight = css.lineHeight === "normal" ? "normal" : parseFloat(css.lineHeight) / base;
+          probe.style.whiteSpace = "nowrap";
+          probe.style.width = "max-content";
+          probe.textContent = text;
+          var size = base;
+          var measure = function (px) {
+            probe.style.fontSize = px + "px";
+            return probe.scrollWidth;
+          };
+          while (measure(size) > room && size > min) size = Math.max(min, size - 2);
+          if (measure(size) <= room) {
+            if (size !== base) el.style.fontSize = size + "px";
+            return;
+          }
+          // Too long for one line: whole words on up to `lines` balanced lines, as large as fits.
+          var words = text.split(/\s+/);
+          var fill = function (node) {
+            node.textContent = "";
+            words.forEach(function (word, i) {
+              var span = document.createElement("span");
+              span.style.whiteSpace = "nowrap";
+              span.textContent = word;
+              if (i) node.appendChild(document.createTextNode(" "));
+              node.appendChild(span);
+            });
+          };
+          size = Number(el.getAttribute("data-fit-lines") || 1) > 1 ? base : min;
+          var fits = function (px) {
+            probe.style.whiteSpace = "nowrap";
+            probe.style.width = "max-content";
+            probe.textContent = "M";
+            probe.style.fontSize = px + "px";
+            var one = probe.offsetHeight;
+            fill(probe);
+            probe.style.whiteSpace = "normal";
+            probe.style.width = room + "px";
+            probe.style.textWrap = "balance";
+            return probe.scrollWidth <= room && probe.offsetHeight <= one * lines + 1;
+          };
+          while (!fits(size) && size > 12) size -= 2;
+          fill(el);
+          el.style.whiteSpace = "normal";
+          el.style.width = Number(el.getAttribute("data-fit")) + "px";
+          el.style.textWrap = "balance";
+          el.style.fontSize = size + "px";
+        });
+        probe.remove();
+      }
+      function build() {
+        fitLines(document.getElementById("drive-chips"));
+        var tl = gsap.timeline({ paused: true });
+        // Wipe: the second shot sweeps in from the right over the opening shot's last frame.
+        tl.fromTo(
+          "#drive-a",
+          { clipPath: "inset(0% 0% 0% 100%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "power3.out" },
+          0,
+        );
+        tl.fromTo("#drive-a-cam", { x: 90 }, { x: 0, duration: 0.32, ease: "power3.out" }, 0);
+        tl.fromTo("#drive-a-cam", { scale: 1 }, { scale: 1.05, duration: 1.7, ease: "none" }, 0);
+        // Hard cut to the third shot, which eases back out.
+        tl.fromTo("#drive-b", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 1.7);
+        tl.fromTo("#drive-b-cam", { scale: 1.05 }, { scale: 1, duration: 1.7, ease: "none" }, 1.7);
+        // Feature chips slide in from the left, one after the other.
+        tl.fromTo("#drive-f1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+        tl.fromTo("#drive-f2", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.45);
+        // Leave clean, then dip the frame for three frames so the cut reads as meant.
+        tl.fromTo(
+          ["#drive-f1", "#drive-f2"],
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in", immediateRender: false },
+          3.08,
+        );
+        tl.fromTo("#drive-dip", { opacity: 0 }, { opacity: 0.4, duration: 0.1, ease: "none" }, 3.28);
+        window.__timelines["drive"] = tl;
+      }
+      build();
+    })();
+  </script>
+</template>

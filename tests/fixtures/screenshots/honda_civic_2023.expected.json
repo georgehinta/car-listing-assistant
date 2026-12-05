@@ -1,0 +1,16 @@
+{
+  "year": 2023,
+  "make": "Honda",
+  "model": "Civic",
+  "trim": "Sport",
+  "kilometres": 45870,
+  "price": null,
+  "engine": "2.0L 4Cyl",
+  "drivetrain": "FWD",
+  "transmission": null,
+  "colour": "Blue",
+  "body": "Sedan",
+  "history": null,
+  "features": [],
+  "badges": []
+}

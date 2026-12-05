@@ -1,0 +1,25 @@
+CLEAN TITLE!! ✅
+
+{model_line}
+{tagline} ✅
+
+{spec_line}
+
+{description}
+
+💰 Price negotiable in person!
+
+International license, low credit score, no down payment or trade in! No problem! ✅
+
+⬇️ {price_line}!
+
+🚫 Up to 6 months no payments (OAC)
+
+✅ Financing for all credit types (OAC)
+
+☎️ Text/Call {contact_name}
+{contact_phone_emoji}
+Dealer #{dealer_number}
+⏰ Hours: {contact_hours}
+
+Won't last at this price. Message me for a test drive or financing options.

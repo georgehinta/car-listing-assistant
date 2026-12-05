@@ -1,0 +1,8 @@
+Read this vehicle listing screenshot and return JSON:
+- text_lines: every line of visible text, top to bottom, exactly as written
+- year, make, model, trim: from the title (trim is the part after the model, null if none)
+- kilometres: odometer as a number; price: purchase/sale price as a number (null if "call for price")
+- engine (e.g. "2.5L 4Cyl"), drivetrain (AWD, FWD, RWD, 4x4), transmission, colour, body: as written
+- history: vehicle history text such as "One owner" or "No reported accidents" (null if there is only a report link)
+- features: listed features or options; badges: other labels such as "Low Kilometres"
+Ignore the VIN, stock number, dealer name, phone, fees and fuel economy.

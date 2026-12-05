@@ -1,0 +1,223 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #history-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1560px;
+      overflow: hidden;
+    }
+    #history-a,
+    #history-b {
+      position: absolute;
+      inset: 0;
+    }
+    #history-b {
+      opacity: 0;
+    }
+    #history-a-cam,
+    #history-b-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+    }
+    #history-a-photo,
+    #history-b-photo {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 1170px;
+      height: 1560px;
+      object-fit: contain;
+      object-position: 50% 72%;
+      background: #000;
+    }
+    #history-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+    }
+    #history-lines {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    #history-l1,
+    #history-l2 {
+      min-height: 92px;
+      padding: 0 34px 0 26px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--panel);
+      border-radius: var(--radius-chip);
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(44px * var(--body-scale));
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    #history-l1-text,
+    #history-l2-text {
+      display: block;
+      width: max-content;
+      white-space: nowrap;
+    }
+    #history-l1:has(#history-l1-text:empty),
+    #history-l2:has(#history-l2-text:empty) {
+      display: none;
+    }
+    #history-tick-1,
+    #history-tick-2 {
+      flex: none;
+      width: 18px;
+      height: 36px;
+      margin: 0 6px 0 8px;
+      border-right: 9px solid var(--accent);
+      border-bottom: 9px solid var(--accent);
+      transform: translateY(-6px) rotate(45deg);
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="history"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"photo_a","type":"string","label":"Photo A","default":"assets/photos/slot-4.jpg"},{"id":"photo_b","type":"string","label":"Photo B","default":"assets/photos/slot-5.jpg"},{"id":"line_1","type":"string","label":"History line 1","default":"NO REPORTED ACCIDENTS"},{"id":"line_2","type":"string","label":"History line 2","default":"ONE OWNER"}]'
+  >
+    <div id="history-win">
+      <div id="history-a">
+        <div id="history-a-cam" data-layout-allow-overflow>
+          <img id="history-a-photo" src="assets/photos/slot-4.jpg" data-var-src="photo_a" alt="The car, fourth shot" />
+        </div>
+      </div>
+      <div id="history-b">
+        <div id="history-b-cam" data-layout-allow-overflow>
+          <img id="history-b-photo" src="assets/photos/slot-5.jpg" data-var-src="photo_b" alt="The car, fifth shot" />
+        </div>
+      </div>
+      <div id="history-flood" data-layout-allow-overflow></div>
+    </div>
+    <div id="history-lines">
+      <div id="history-l1">
+        <i id="history-tick-1"></i
+        ><span id="history-l1-text" data-var-text="line_1" data-fit="656" data-fit-min="28">NO REPORTED ACCIDENTS</span>
+      </div>
+      <div id="history-l2">
+        <i id="history-tick-2"></i
+        ><span id="history-l2-text" data-var-text="line_2" data-fit="656" data-fit-min="28">ONE OWNER</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Fit each [data-fit] line to data-fit px (padding included). A scene that starts later is
+      // hidden while this runs, so the text is measured on an off-screen probe with the same font.
+      // Shrink to data-fit-min; past that, wrap whole words onto data-fit-lines lines (at least two).
+      function fitLines(scope) {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-20000px;top:0;visibility:hidden;width:max-content;";
+        document.body.appendChild(probe);
+        scope.querySelectorAll("[data-fit]").forEach(function (el) {
+          var text = el.textContent.trim();
+          if (!text) return;
+          var css = getComputedStyle(el);
+          var base = parseFloat(css.fontSize);
+          var room = Number(el.getAttribute("data-fit")) - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0);
+          var min = Number(el.getAttribute("data-fit-min") || 24);
+          var lines = Math.max(2, Number(el.getAttribute("data-fit-lines") || 1));
+          probe.style.fontFamily = css.fontFamily;
+          probe.style.fontWeight = css.fontWeight;
+          probe.style.letterSpacing = (parseFloat(css.letterSpacing) || 0) / base + "em";
+          probe.style.lineHeight = css.lineHeight === "normal" ? "normal" : parseFloat(css.lineHeight) / base;
+          probe.style.whiteSpace = "nowrap";
+          probe.style.width = "max-content";
+          probe.textContent = text;
+          var size = base;
+          var measure = function (px) {
+            probe.style.fontSize = px + "px";
+            return probe.scrollWidth;
+          };
+          while (measure(size) > room && size > min) size = Math.max(min, size - 2);
+          if (measure(size) <= room) {
+            if (size !== base) el.style.fontSize = size + "px";
+            return;
+          }
+          // Too long for one line: whole words on up to `lines` balanced lines, as large as fits.
+          var words = text.split(/\s+/);
+          var fill = function (node) {
+            node.textContent = "";
+            words.forEach(function (word, i) {
+              var span = document.createElement("span");
+              span.style.whiteSpace = "nowrap";
+              span.textContent = word;
+              if (i) node.appendChild(document.createTextNode(" "));
+              node.appendChild(span);
+            });
+          };
+          size = Number(el.getAttribute("data-fit-lines") || 1) > 1 ? base : min;
+          var fits = function (px) {
+            probe.style.whiteSpace = "nowrap";
+            probe.style.width = "max-content";
+            probe.textContent = "M";
+            probe.style.fontSize = px + "px";
+            var one = probe.offsetHeight;
+            fill(probe);
+            probe.style.whiteSpace = "normal";
+            probe.style.width = room + "px";
+            probe.style.textWrap = "balance";
+            return probe.scrollWidth <= room && probe.offsetHeight <= one * lines + 1;
+          };
+          while (!fits(size) && size > 12) size -= 2;
+          fill(el);
+          el.style.whiteSpace = "normal";
+          el.style.width = Number(el.getAttribute("data-fit")) + "px";
+          el.style.textWrap = "balance";
+          el.style.fontSize = size + "px";
+        });
+        probe.remove();
+      }
+      function build() {
+        fitLines(document.getElementById("history-lines"));
+        var tl = gsap.timeline({ paused: true });
+        // First shot eases back, then a hard cut to the second shot drifting left.
+        tl.fromTo("#history-a-cam", { scale: 1.05 }, { scale: 1, duration: 1.7, ease: "none" }, 0);
+        tl.fromTo("#history-b", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 1.7);
+        tl.fromTo("#history-b-cam", { scale: 1, x: 0 }, { scale: 1.05, x: -24, duration: 1.7, ease: "none" }, 1.7);
+        // Each line wipes on from the left.
+        tl.fromTo(
+          "#history-l1",
+          { clipPath: "inset(0% 100% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.35, ease: "power3.out" },
+          0.15,
+        );
+        tl.fromTo(
+          "#history-l2",
+          { clipPath: "inset(0% 100% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.35, ease: "power3.out" },
+          0.5,
+        );
+        // Lines leave, then the accent colour floods up over the frame into the payment beat.
+        tl.fromTo(
+          ["#history-l1", "#history-l2"],
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in", immediateRender: false },
+          2.9,
+        );
+        tl.fromTo("#history-flood", { yPercent: 100 }, { yPercent: 0, duration: 0.3, ease: "power3.in" }, 3.08);
+        window.__timelines["history"] = tl;
+      }
+      build();
+    })();
+  </script>
+</template>

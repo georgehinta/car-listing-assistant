@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="vendor/gsap-3.15.0.min.js"></script>
+    <style>
+      /* Car reel template: 24 s, 1080x1920, six scenes, voice and music.
+         agents/car_video copies this folder for every render, replaces the look block below,
+         fills each scene host's data-variable-values with the car's wording, and writes the
+         photos to assets/photos/slot-1.jpg ... slot-12.jpg. The defaults preview as a sample car. */
+      :root {
+        /* look:begin */
+        --ground: #0b0b0c;
+        --accent: #ffd60a;
+        --panel: rgba(12, 12, 12, 0.86);
+        --panel-strong: rgba(12, 12, 12, 0.88);
+        --ink: #ffffff;
+        --muted: #e6e6e6;
+        --on-accent: #0b0b0c;
+        --font-display: "League Gothic", sans-serif;
+        --display-weight: 400;
+        --display-scale: 1;
+        --display-leading: 0.925;
+        --font-body: "Inter", sans-serif;
+        --body-heavy: 900;
+        --body-bold: 800;
+        --body-scale: 1;
+        --radius-panel: 18px;
+        --radius-chip: 14px;
+        --radius-tag: 12px;
+        /* look:end */
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+        font-family: var(--font-body);
+      }
+      /* Below 1330 px the app draws its own caption and buttons: decoration only. */
+      #band {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1560px;
+        bottom: 0;
+        background: var(--ground);
+      }
+      #band-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 10px;
+        background: var(--accent);
+      }
+      #band-stripes {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 10px;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.05) 0 26px,
+          rgba(255, 255, 255, 0) 26px 52px
+        );
+      }
+      /* The full price, small in the bottom-right corner while the payment scene is up (owner, 2026-11-26).
+         Shown, never spoken. In the true corner by the owner's choice (2026-11-26), so app buttons and captions may cover it;
+         data-layout-allow-safe-zone tells the check this is intended. */
+      #price-tag {
+        position: absolute;
+        right: 48px;
+        bottom: 48px;
+        width: max-content;
+        padding: 4px 8px;
+        border-radius: calc(var(--radius-tag) / 2);
+        background: var(--panel);
+        font-family: var(--font-body);
+        font-weight: var(--body-heavy);
+        font-size: calc(21px * var(--body-scale));
+        line-height: 1.1;
+        letter-spacing: 0.03em;
+        color: var(--ink);
+        white-space: nowrap;
+        z-index: 5;
+      }
+      #price-tag:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="24"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="band" data-layout-ignore>
+        <div id="band-line"></div>
+        <div id="band-stripes"></div>
+      </div>
+
+      <div
+        id="hook"
+        class="clip"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook.html"
+        data-variable-values="{}"
+        data-start="0"
+        data-duration="3.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="drive"
+        class="clip"
+        data-composition-id="drive"
+        data-composition-src="compositions/drive.html"
+        data-variable-values="{}"
+        data-start="3.6"
+        data-duration="3.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="gallery"
+        class="clip"
+        data-composition-id="gallery"
+        data-composition-src="compositions/gallery.html"
+        data-variable-values="{}"
+        data-start="7"
+        data-duration="3.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="history"
+        class="clip"
+        data-composition-id="history"
+        data-composition-src="compositions/history.html"
+        data-variable-values="{}"
+        data-start="10.4"
+        data-duration="3.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="finance"
+        class="clip"
+        data-composition-id="finance"
+        data-composition-src="compositions/finance.html"
+        data-variable-values="{}"
+        data-start="13.8"
+        data-duration="4.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="contact"
+        class="clip"
+        data-composition-id="contact"
+        data-composition-src="compositions/contact.html"
+        data-variable-values="{}"
+        data-start="18.6"
+        data-duration="5.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <p id="price-tag" class="clip" data-layout-allow-safe-zone data-start="13.8" data-duration="4.8" data-track-index="2"></p>
+      <!-- sound:begin -->
+      <!-- sound:end -->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

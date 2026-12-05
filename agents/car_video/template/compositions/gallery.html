@@ -1,0 +1,198 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #gallery-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1560px;
+      overflow: hidden;
+    }
+    #gallery-a,
+    #gallery-b,
+    #gallery-c {
+      position: absolute;
+      inset: 0;
+    }
+    #gallery-b,
+    #gallery-c {
+      opacity: 0;
+    }
+    #gallery-a-cam,
+    #gallery-b-cam,
+    #gallery-c-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+    }
+    #gallery-a-photo,
+    #gallery-b-photo,
+    #gallery-c-photo {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 1170px;
+      height: 1560px;
+      object-fit: contain;
+      object-position: 50% 72%;
+      background: #000;
+    }
+    #gallery-dip {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+    }
+    #gallery-chip {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      min-height: 92px;
+      padding: 0 34px 0 28px;
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border-left: 12px solid var(--accent);
+      border-radius: var(--radius-chip);
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(50px * var(--body-scale));
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    #gallery-km {
+      display: block;
+      width: max-content;
+      white-space: nowrap;
+    }
+    #gallery-chip:has(#gallery-km:empty) {
+      display: none;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="gallery"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"photo_a","type":"string","label":"Photo A","default":"assets/photos/slot-10.jpg"},{"id":"photo_b","type":"string","label":"Photo B","default":"assets/photos/slot-11.jpg"},{"id":"photo_c","type":"string","label":"Photo C","default":"assets/photos/slot-12.jpg"},{"id":"km","type":"string","label":"Kilometres","default":"ONLY 24,500 KM"}]'
+  >
+    <div id="gallery-win">
+      <div id="gallery-a">
+        <div id="gallery-a-cam" data-layout-allow-overflow>
+          <img id="gallery-a-photo" src="assets/photos/slot-10.jpg" data-var-src="photo_a" alt="The car, extra shot one" />
+        </div>
+      </div>
+      <div id="gallery-b">
+        <div id="gallery-b-cam" data-layout-allow-overflow>
+          <img id="gallery-b-photo" src="assets/photos/slot-11.jpg" data-var-src="photo_b" alt="The car, extra shot two" />
+        </div>
+      </div>
+      <div id="gallery-c">
+        <div id="gallery-c-cam" data-layout-allow-overflow>
+          <img id="gallery-c-photo" src="assets/photos/slot-12.jpg" data-var-src="photo_c" alt="The car, extra shot three" />
+        </div>
+      </div>
+      <div id="gallery-dip"></div>
+    </div>
+    <div id="gallery-chip">
+      <span id="gallery-km" data-var-text="km" data-fit="694" data-fit-min="30">ONLY 24,500 KM</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Fit each [data-fit] line to data-fit px (padding included). A scene that starts later is
+      // hidden while this runs, so the text is measured on an off-screen probe with the same font.
+      // Shrink to data-fit-min; past that, wrap whole words onto data-fit-lines lines (at least two).
+      function fitLines(scope) {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-20000px;top:0;visibility:hidden;width:max-content;";
+        document.body.appendChild(probe);
+        scope.querySelectorAll("[data-fit]").forEach(function (el) {
+          var text = el.textContent.trim();
+          if (!text) return;
+          var css = getComputedStyle(el);
+          var base = parseFloat(css.fontSize);
+          var room = Number(el.getAttribute("data-fit")) - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0);
+          var min = Number(el.getAttribute("data-fit-min") || 24);
+          var lines = Math.max(2, Number(el.getAttribute("data-fit-lines") || 1));
+          probe.style.fontFamily = css.fontFamily;
+          probe.style.fontWeight = css.fontWeight;
+          probe.style.letterSpacing = (parseFloat(css.letterSpacing) || 0) / base + "em";
+          probe.style.lineHeight = css.lineHeight === "normal" ? "normal" : parseFloat(css.lineHeight) / base;
+          probe.style.whiteSpace = "nowrap";
+          probe.style.width = "max-content";
+          probe.textContent = text;
+          var size = base;
+          var measure = function (px) {
+            probe.style.fontSize = px + "px";
+            return probe.scrollWidth;
+          };
+          while (measure(size) > room && size > min) size = Math.max(min, size - 2);
+          if (measure(size) <= room) {
+            if (size !== base) el.style.fontSize = size + "px";
+            return;
+          }
+          // Too long for one line: whole words on up to `lines` balanced lines, as large as fits.
+          var words = text.split(/\s+/);
+          var fill = function (node) {
+            node.textContent = "";
+            words.forEach(function (word, i) {
+              var span = document.createElement("span");
+              span.style.whiteSpace = "nowrap";
+              span.textContent = word;
+              if (i) node.appendChild(document.createTextNode(" "));
+              node.appendChild(span);
+            });
+          };
+          size = Number(el.getAttribute("data-fit-lines") || 1) > 1 ? base : min;
+          var fits = function (px) {
+            probe.style.whiteSpace = "nowrap";
+            probe.style.width = "max-content";
+            probe.textContent = "M";
+            probe.style.fontSize = px + "px";
+            var one = probe.offsetHeight;
+            fill(probe);
+            probe.style.whiteSpace = "normal";
+            probe.style.width = room + "px";
+            probe.style.textWrap = "balance";
+            return probe.scrollWidth <= room && probe.offsetHeight <= one * lines + 1;
+          };
+          while (!fits(size) && size > 12) size -= 2;
+          fill(el);
+          el.style.whiteSpace = "normal";
+          el.style.width = Number(el.getAttribute("data-fit")) + "px";
+          el.style.textWrap = "balance";
+          el.style.fontSize = size + "px";
+        });
+        probe.remove();
+      }
+      function build() {
+        fitLines(document.getElementById("gallery-chip"));
+        var tl = gsap.timeline({ paused: true });
+        // Three more of the owner's photos, hard cuts, alternating push and pull.
+        tl.fromTo("#gallery-a-cam", { scale: 1 }, { scale: 1.05, duration: 1.15, ease: "none" }, 0);
+        tl.fromTo("#gallery-b", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 1.15);
+        tl.fromTo("#gallery-b-cam", { scale: 1.05 }, { scale: 1, duration: 1.15, ease: "none" }, 1.15);
+        tl.fromTo("#gallery-c", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 2.3);
+        tl.fromTo("#gallery-c-cam", { scale: 1 }, { scale: 1.05, duration: 1.1, ease: "none" }, 2.3);
+        // The kilometres chip slides in from the left.
+        tl.fromTo("#gallery-chip", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+        // Leave clean, then dip the frame so the cut into the history scene reads as meant.
+        tl.fromTo(
+          "#gallery-chip",
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in", immediateRender: false },
+          3.08,
+        );
+        tl.fromTo("#gallery-dip", { opacity: 0 }, { opacity: 0.4, duration: 0.1, ease: "none" }, 3.28);
+        window.__timelines["gallery"] = tl;
+      }
+      build();
+    })();
+  </script>
+</template>

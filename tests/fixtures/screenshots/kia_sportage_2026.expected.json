@@ -1,0 +1,18 @@
+{
+  "year": 2026,
+  "make": "Kia",
+  "model": "Sportage",
+  "trim": "LX",
+  "kilometres": 11162,
+  "price": 29995,
+  "engine": "2.5L 4Cyl",
+  "drivetrain": "AWD",
+  "transmission": null,
+  "colour": "Gray",
+  "body": "SUV",
+  "history": null,
+  "features": [],
+  "badges": [
+    "Low Kilometres"
+  ]
+}

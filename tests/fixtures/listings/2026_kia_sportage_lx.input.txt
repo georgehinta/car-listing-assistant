@@ -1,0 +1,10 @@
+Year: 2026
+Make: Kia
+Model: Sportage
+Trim: LX
+Kilometres: 11,162
+Engine: 2.5L 4-Cyl
+Drivetrain: AWD
+Colour: Gray
+Weekly payment: 121
+Carfax / ownership notes: One owner, no reported accidents

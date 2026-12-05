@@ -1,0 +1,207 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #contact-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1560px;
+      overflow: hidden;
+    }
+    #contact-prev,
+    #contact-a {
+      position: absolute;
+      inset: 0;
+    }
+    /* The payment beat's last frame, held under the iris. */
+    #contact-prev {
+      transform: scale(1.05);
+      transform-origin: 50% 50%;
+    }
+    #contact-a-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 60%;
+    }
+    #contact-prev-photo,
+    #contact-a-photo {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 1170px;
+      height: 1560px;
+      object-fit: contain;
+      object-position: 50% 72%;
+      background: #000;
+    }
+    #contact-panel {
+      position: absolute;
+      left: 120px;
+      top: 296px;
+      padding: 22px 40px 24px;
+      background: var(--panel-strong);
+      border-radius: var(--radius-panel);
+    }
+    #contact-who {
+      width: max-content;
+      font-family: var(--font-display);
+      font-weight: var(--display-weight);
+      font-size: calc(92px * var(--display-scale));
+      line-height: var(--display-leading);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    #contact-phone {
+      width: max-content;
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-weight: var(--display-weight);
+      font-size: calc(140px * var(--display-scale));
+      line-height: calc(var(--display-leading) * 0.96);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    #contact-hours {
+      width: max-content;
+      margin-top: 8px;
+      font-family: var(--font-body);
+      font-weight: var(--body-bold);
+      font-size: calc(36px * var(--body-scale));
+      line-height: 1.22;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    #contact-who:empty,
+    #contact-phone:empty,
+    #contact-hours:empty {
+      display: none;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="contact"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"previous_photo","type":"string","label":"Previous shot (held under the iris)","default":"assets/photos/slot-8.jpg"},{"id":"photo","type":"string","label":"Closing photo","default":"assets/photos/slot-9.jpg"},{"id":"who","type":"string","label":"Contact line","default":"TEXT/CALL ALEX"},{"id":"phone","type":"string","label":"Phone","default":"555-010-0199"},{"id":"hours","type":"string","label":"Hours","default":"HOURS: 9AM TO 5PM"}]'
+  >
+    <div id="contact-win">
+      <div id="contact-prev" data-layout-allow-overflow>
+        <img id="contact-prev-photo" src="assets/photos/slot-8.jpg" data-var-src="previous_photo" alt="" />
+      </div>
+      <div id="contact-a">
+        <div id="contact-a-cam" data-layout-allow-overflow>
+          <img id="contact-a-photo" src="assets/photos/slot-9.jpg" data-var-src="photo" alt="The car, closing shot" />
+        </div>
+      </div>
+    </div>
+    <div id="contact-panel">
+      <p id="contact-who" data-var-text="who" data-fit="688" data-fit-min="48">TEXT/CALL ALEX</p>
+      <p id="contact-phone" data-var-text="phone" data-fit="688" data-fit-min="64">555-010-0199</p>
+      <p id="contact-hours" data-var-text="hours" data-fit="688" data-fit-min="24">HOURS: 9AM TO 5PM</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Fit each [data-fit] line to data-fit px (padding included). A scene that starts later is
+      // hidden while this runs, so the text is measured on an off-screen probe with the same font.
+      // Shrink to data-fit-min; past that, wrap whole words onto data-fit-lines lines (at least two).
+      function fitLines(scope) {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-20000px;top:0;visibility:hidden;width:max-content;";
+        document.body.appendChild(probe);
+        scope.querySelectorAll("[data-fit]").forEach(function (el) {
+          var text = el.textContent.trim();
+          if (!text) return;
+          var css = getComputedStyle(el);
+          var base = parseFloat(css.fontSize);
+          var room = Number(el.getAttribute("data-fit")) - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0);
+          var min = Number(el.getAttribute("data-fit-min") || 24);
+          var lines = Math.max(2, Number(el.getAttribute("data-fit-lines") || 1));
+          probe.style.fontFamily = css.fontFamily;
+          probe.style.fontWeight = css.fontWeight;
+          probe.style.letterSpacing = (parseFloat(css.letterSpacing) || 0) / base + "em";
+          probe.style.lineHeight = css.lineHeight === "normal" ? "normal" : parseFloat(css.lineHeight) / base;
+          probe.style.whiteSpace = "nowrap";
+          probe.style.width = "max-content";
+          probe.textContent = text;
+          var size = base;
+          var measure = function (px) {
+            probe.style.fontSize = px + "px";
+            return probe.scrollWidth;
+          };
+          while (measure(size) > room && size > min) size = Math.max(min, size - 2);
+          if (measure(size) <= room) {
+            if (size !== base) el.style.fontSize = size + "px";
+            return;
+          }
+          // Too long for one line: whole words on up to `lines` balanced lines, as large as fits.
+          var words = text.split(/\s+/);
+          var fill = function (node) {
+            node.textContent = "";
+            words.forEach(function (word, i) {
+              var span = document.createElement("span");
+              span.style.whiteSpace = "nowrap";
+              span.textContent = word;
+              if (i) node.appendChild(document.createTextNode(" "));
+              node.appendChild(span);
+            });
+          };
+          size = Number(el.getAttribute("data-fit-lines") || 1) > 1 ? base : min;
+          var fits = function (px) {
+            probe.style.whiteSpace = "nowrap";
+            probe.style.width = "max-content";
+            probe.textContent = "M";
+            probe.style.fontSize = px + "px";
+            var one = probe.offsetHeight;
+            fill(probe);
+            probe.style.whiteSpace = "normal";
+            probe.style.width = room + "px";
+            probe.style.textWrap = "balance";
+            return probe.scrollWidth <= room && probe.offsetHeight <= one * lines + 1;
+          };
+          while (!fits(size) && size > 12) size -= 2;
+          fill(el);
+          el.style.whiteSpace = "normal";
+          el.style.width = Number(el.getAttribute("data-fit")) + "px";
+          el.style.textWrap = "balance";
+          el.style.fontSize = size + "px";
+        });
+        probe.remove();
+      }
+      function build() {
+        fitLines(document.getElementById("contact-panel"));
+        var tl = gsap.timeline({ paused: true });
+        // Iris: the car opens out of the centre of the last cabin shot.
+        tl.fromTo(
+          "#contact-a",
+          { clipPath: "circle(0% at 50% 62%)" },
+          { clipPath: "circle(85% at 50% 62%)", duration: 0.45, ease: "power3.out" },
+          0,
+        );
+        tl.fromTo("#contact-a-cam", { scale: 1 }, { scale: 1.04, duration: 5.4, ease: "none" }, 0);
+        // Contact card: the name blurs in, the number wipes on, then the hours.
+        tl.fromTo("#contact-panel", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.3);
+        tl.fromTo(
+          "#contact-who",
+          { opacity: 0, filter: "blur(8px)" },
+          { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+          0.32,
+        );
+        tl.fromTo(
+          "#contact-phone",
+          { clipPath: "inset(0% 100% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power3.out" },
+          0.5,
+        );
+        tl.fromTo("#contact-hours", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.85);
+        window.__timelines["contact"] = tl;
+      }
+      build();
+    })();
+  </script>
+</template>

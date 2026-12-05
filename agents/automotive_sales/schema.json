@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Car posting draft",
+  "description": "Saved as DATA_DIR/drafts/<id>/draft.json. Approved drafts are exported to OUTPUT_DIR/listings/<id>/.",
+  "type": "object",
+  "required": ["id", "status", "weekly_payment", "screenshot", "originals", "photos", "photo_order",
+               "extraction", "facts", "title", "description", "warnings", "problems", "run_ids"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^\\d{8}-\\d{6}-[0-9a-f]{6}$"},
+    "status": {"enum": ["processing", "draft", "approved", "rejected", "error"]},
+    "weekly_payment": {"type": "integer", "minimum": 1},
+    "screenshot": {"type": "string", "description": "file name in source/; reference only, never posted"},
+    "originals": {"type": "array", "items": {"type": "string"}},
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["original_name", "processed_name", "width", "height", "sha256", "dhash"],
+        "properties": {
+          "original_name": {"type": "string"},
+          "processed_name": {"type": "string"},
+          "width": {"type": "integer"},
+          "height": {"type": "integer"},
+          "size_bytes": {"type": "integer"},
+          "sha256": {"type": "string"},
+          "dhash": {"type": "string"},
+          "rotated": {"type": "boolean"},
+          "duplicate_of": {"type": ["string", "null"]},
+          "duplicate_kind": {"enum": ["exact", "near", null]},
+          "view": {"type": ["string", "null"]},
+          "warnings": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "photo_order": {"type": "array", "items": {"type": "string"}, "description": "processed_name values in ad order; photos left out are not listed"},
+    "photo_note": {"type": "string"},
+    "extraction": {
+      "type": ["object", "null"],
+      "properties": {
+        "model": {"type": "string"},
+        "prompt_version": {"type": "string"},
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value", "status"],
+            "properties": {
+              "value": {},
+              "status": {"enum": ["confirmed", "uncertain", "missing"]},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "text_lines": {"type": "array", "items": {"type": "string"}},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "facts": {"type": "object", "description": "confirmed values used to write the listing"},
+    "title": {"type": "string"},
+    "description": {"type": "string", "description": "the full Marketplace description in the owner's template"},
+    "generated_description": {"type": "string"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "problems": {"type": "array", "items": {"type": "string"}, "description": "validator findings the owner should fix"},
+    "run_ids": {"type": "array", "items": {"type": "string"}},
+    "timings": {"type": "object"},
+    "export_dir": {"type": "string"}
+  }
+}

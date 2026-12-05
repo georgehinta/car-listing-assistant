@@ -1,0 +1,18 @@
+{
+  "year": 2019,
+  "make": "Toyota",
+  "model": "Corolla",
+  "trim": null,
+  "kilometres": 92140,
+  "price": 15995,
+  "engine": "1.8L 4Cyl",
+  "drivetrain": null,
+  "transmission": null,
+  "colour": "White",
+  "body": "Sedan",
+  "history": null,
+  "features": [],
+  "badges": [
+    "Low Kilometres"
+  ]
+}

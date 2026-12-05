@@ -1,0 +1,180 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #hook-win {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1560px;
+      overflow: hidden;
+    }
+    #hook-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 35%;
+    }
+    #hook-photo {
+      position: absolute;
+      left: -45px;
+      top: 0;
+      width: 1170px;
+      height: 1560px;
+      object-fit: contain;
+      object-position: 50% 72%;
+      background: #000;
+    }
+    #hook-panel {
+      position: absolute;
+      left: 120px;
+      top: 296px;
+      padding: 22px 36px 24px;
+      background: var(--panel);
+      border-radius: var(--radius-panel);
+    }
+    #hook-title {
+      width: max-content;
+      font-family: var(--font-display);
+      font-weight: var(--display-weight);
+      font-size: calc(120px * var(--display-scale));
+      line-height: var(--display-leading);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    #hook-trim,
+    #hook-km {
+      width: max-content;
+      font-family: var(--font-body);
+      font-weight: var(--body-heavy);
+      font-size: calc(40px * var(--body-scale));
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    #hook-trim {
+      margin-top: 6px;
+      color: var(--ink);
+    }
+    #hook-km {
+      margin-top: 2px;
+      color: var(--muted);
+    }
+    #hook-title:empty,
+    #hook-trim:empty,
+    #hook-km:empty {
+      display: none;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="hook"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"photo","type":"string","label":"Opening photo","default":"assets/photos/slot-1.jpg"},{"id":"title","type":"string","label":"Year, make and model","default":"2025 SAMPLE CROSSOVER"},{"id":"trim","type":"string","label":"Trim","default":"SPORT AWD"},{"id":"km","type":"string","label":"Kilometres","default":"24,500 KM"}]'
+  >
+    <div id="hook-win">
+      <div id="hook-cam" data-layout-allow-overflow>
+        <img id="hook-photo" src="assets/photos/slot-1.jpg" data-var-src="photo" alt="The car, opening shot" />
+      </div>
+    </div>
+    <div id="hook-panel">
+      <h1 id="hook-title" data-var-text="title" data-fit="696" data-fit-min="72" data-fit-lines="2">2025 SAMPLE CROSSOVER</h1>
+      <p id="hook-trim" data-var-text="trim" data-fit="696" data-fit-min="26">SPORT AWD</p>
+      <p id="hook-km" data-var-text="km" data-fit="696" data-fit-min="26">24,500 KM</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Fit each [data-fit] line to data-fit px (padding included). A scene that starts later is
+      // hidden while this runs, so the text is measured on an off-screen probe with the same font.
+      // Shrink to data-fit-min; past that, wrap whole words onto data-fit-lines lines (at least two).
+      function fitLines(scope) {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-20000px;top:0;visibility:hidden;width:max-content;";
+        document.body.appendChild(probe);
+        scope.querySelectorAll("[data-fit]").forEach(function (el) {
+          var text = el.textContent.trim();
+          if (!text) return;
+          var css = getComputedStyle(el);
+          var base = parseFloat(css.fontSize);
+          var room = Number(el.getAttribute("data-fit")) - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0);
+          var min = Number(el.getAttribute("data-fit-min") || 24);
+          var lines = Math.max(2, Number(el.getAttribute("data-fit-lines") || 1));
+          probe.style.fontFamily = css.fontFamily;
+          probe.style.fontWeight = css.fontWeight;
+          probe.style.letterSpacing = (parseFloat(css.letterSpacing) || 0) / base + "em";
+          probe.style.lineHeight = css.lineHeight === "normal" ? "normal" : parseFloat(css.lineHeight) / base;
+          probe.style.whiteSpace = "nowrap";
+          probe.style.width = "max-content";
+          probe.textContent = text;
+          var size = base;
+          var measure = function (px) {
+            probe.style.fontSize = px + "px";
+            return probe.scrollWidth;
+          };
+          while (measure(size) > room && size > min) size = Math.max(min, size - 2);
+          if (measure(size) <= room) {
+            if (size !== base) el.style.fontSize = size + "px";
+            return;
+          }
+          // Too long for one line: whole words on up to `lines` balanced lines, as large as fits.
+          var words = text.split(/\s+/);
+          var fill = function (node) {
+            node.textContent = "";
+            words.forEach(function (word, i) {
+              var span = document.createElement("span");
+              span.style.whiteSpace = "nowrap";
+              span.textContent = word;
+              if (i) node.appendChild(document.createTextNode(" "));
+              node.appendChild(span);
+            });
+          };
+          size = Number(el.getAttribute("data-fit-lines") || 1) > 1 ? base : min;
+          var fits = function (px) {
+            probe.style.whiteSpace = "nowrap";
+            probe.style.width = "max-content";
+            probe.textContent = "M";
+            probe.style.fontSize = px + "px";
+            var one = probe.offsetHeight;
+            fill(probe);
+            probe.style.whiteSpace = "normal";
+            probe.style.width = room + "px";
+            probe.style.textWrap = "balance";
+            return probe.scrollWidth <= room && probe.offsetHeight <= one * lines + 1;
+          };
+          while (!fits(size) && size > 12) size -= 2;
+          fill(el);
+          el.style.whiteSpace = "normal";
+          el.style.width = Number(el.getAttribute("data-fit")) + "px";
+          el.style.textWrap = "balance";
+          el.style.fontSize = size + "px";
+        });
+        probe.remove();
+      }
+      function build() {
+        var panel = document.getElementById("hook-panel");
+        fitLines(panel);
+        var css = getComputedStyle(panel);
+        var accent = css.getPropertyValue("--accent").trim() || "#ffd60a";
+        var muted = css.getPropertyValue("--muted").trim() || "#e6e6e6";
+        var tl = gsap.timeline({ paused: true });
+        // A slow, constant push on the car for the whole beat.
+        tl.fromTo("#hook-cam", { scale: 1 }, { scale: 1.05, duration: 3.6, ease: "none" }, 0);
+        // The whole card is on screen at frame 0 (the thumbnail); the km line then turns to the accent colour.
+        tl.fromTo("#hook-km", { color: muted }, { color: accent, duration: 0.25, ease: "power2.out" }, 0.35);
+        // Leave clean before the next shot wipes in.
+        tl.fromTo(
+          "#hook-panel",
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in", immediateRender: false },
+          3.36,
+        );
+        window.__timelines["hook"] = tl;
+      }
+      build();
+    })();
+  </script>
+</template>

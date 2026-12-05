@@ -1,0 +1,16 @@
+{
+  "year": 2021,
+  "make": "Ford",
+  "model": "F-150",
+  "trim": "XLT",
+  "kilometres": 78305,
+  "price": 38900,
+  "engine": "3.5L 6Cyl",
+  "drivetrain": "4x4",
+  "transmission": null,
+  "colour": "White",
+  "body": "Truck",
+  "history": null,
+  "features": [],
+  "badges": []
+}
