@@ -177,11 +177,6 @@ class UpdaterTest(unittest.TestCase):
         self.assertTrue(result.alert.startswith("blocked:"))
         self.assertEqual(host.calls, [("start",)])
 
-    def test_manager_stop_file_does_not_pause_updates(self):
-        (self.data / "manager").mkdir(parents=True)
-        (self.data / "manager" / "STOP").write_text("", encoding="utf-8")
-        self.assertNotEqual(self.update(FakeHost(pid=None)).action, "paused")
-
     def test_stop_file_pauses_everything(self):
         (self.data / "car_app").mkdir(parents=True)
         (self.data / "car_app" / "STOP").write_text("", encoding="utf-8")
@@ -226,7 +221,7 @@ class ReportTest(unittest.TestCase):
             problem = Result("failed", "the app did not come back after the update", alert="restart:abc")
             report(problem, log, notifier, NOW)
             report(problem, log, notifier, NOW)
-            self.assertEqual(titles, ["AI HQ: car app update failed"])
+            self.assertEqual(titles, ["Car app: update failed"])
             report(Result("up_to_date", "main is at abc1234"), log, notifier, NOW)
             report(problem, log, notifier, NOW)
             self.assertEqual(len(titles), 2, "a new episode after a healthy run alerts again")

@@ -136,8 +136,7 @@ The app runs from the main checkout. Every 15 minutes the "AI-HQ Car App Update"
 (`scripts/register_car_app_update.ps1`, logic in `app/updater.py`) pulls merged fixes from `main`. It
 restarts the app when app code changed and nobody is using it, and starts the app if it is not running.
 It never touches a checkout that is on another branch, has uncommitted changes or has local commits. It
-waits while a listing is being generated or the app is open. `data/car_app/STOP` pauses it (its own file: the
-Development Manager's `data/manager/STOP` does not). Each run writes a line to `logs/car_app_update.log`. Problems reach the owner's ntfy
+waits while a listing is being generated or the app is open. `data/car_app/STOP` pauses it. Each run writes a line to `logs/car_app_update.log`. Problems reach the owner's ntfy
 topic once per commit.
 
 ## Strict text rules (from v1, enforced by the validator)

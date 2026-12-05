@@ -222,7 +222,7 @@ class MuseInbox:
             elif text and "result_note" not in entry:
                 # Muse wrote something that is not a link (a block, a warning). Keep the car held for the owner.
                 log.upsert(draft_id, result_note=text[:500])
-                self.alert(f"muse-result:{draft_id}", "AI HQ: Muse could not post a car",
+                self.alert(f"muse-result:{draft_id}", "Car app: Muse could not post a car",
                            f"{entry.get('title') or draft_id}: {text[:300]}")
 
     def write_queue(self) -> None:
@@ -257,7 +257,7 @@ class MuseInbox:
             if not info["ready"] or (log.get(draft["id"]) or {}).get("status") != "ready":
                 reasons = held_reasons(info)
                 if reasons:
-                    self.alert(f"muse-held:{draft['id']}:{' | '.join(reasons)}", "AI HQ: car held from Muse",
+                    self.alert(f"muse-held:{draft['id']}:{' | '.join(reasons)}", "Car app: car held from Muse",
                                f"{draft.get('title') or draft['id']} is approved but cannot go to Muse: "
                                f"{' '.join(reasons)} Open the ad in the car app to fix it.")
                 continue            # a check, duplicate or hold applies; the review screen says which

@@ -306,7 +306,7 @@ class MuseInboxTest(unittest.TestCase):
         self.assertEqual(self.car_folders(), [])
         self.assertEqual(len(self.sent), 1)
         title, body = self.sent[0]
-        self.assertEqual(title, "AI HQ: car held from Muse")
+        self.assertEqual(title, "Car app: car held from Muse")
         self.assertIn("Kilometres", body)
 
     def test_queueing_several_cars_sends_no_alert(self):
@@ -325,7 +325,7 @@ class MuseInboxTest(unittest.TestCase):
         (folder / "RESULT.txt").write_text("Facebook showed a warning about this listing.", encoding="utf-8")
         self.inbox.tick()
         self.inbox.tick()
-        self.assertEqual([t for t, _ in self.sent], ["AI HQ: Muse could not post a car"])
+        self.assertEqual([t for t, _ in self.sent], ["Car app: Muse could not post a car"])
         self.assertIn("warning", self.sent[0][1])
 
     def test_off_unless_configured_and_switch_on_time_is_kept(self):

@@ -1,9 +1,8 @@
 """Owner notifications through ntfy.sh (owner decision, 2026-11-17).
 
-Only Tier 3 escalations, blocked tasks and loop halts are sent; routine progress stays in the
-dashboard and `latest.md`. Each attention item is sent once per open episode. Messages carry ids,
-titles and one-line reasons only, never code, diffs or file contents. The topic name works like a
-password, so it lives in `.env` (MANAGER_NTFY_TOPIC) and is never logged.
+The car app sends a phone alert when an update fails or a car is held from Muse. Each problem is sent
+once per open episode. Messages carry ids, titles and one-line reasons only, never code or file
+contents. The topic name works like a password, so it lives in `.env` (NTFY_TOPIC) and is never logged.
 """
 
 from __future__ import annotations

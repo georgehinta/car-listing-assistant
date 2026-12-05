@@ -3,8 +3,7 @@
 The "AI-HQ Car App Update" task (`scripts/register_car_app_update.ps1`) runs this every 15 minutes in the
 main checkout, the folder the app runs from. Each run does at most one of these:
 
-- **Pause:** if `data/car_app/STOP` exists, it does nothing. Its own file, so the Development Manager's
-  `data/manager/STOP` no longer pauses app updates (owner, 2026-11-26).
+- **Pause:** if `data/car_app/STOP` exists, it does nothing.
 - **Update:** when `origin/main` has new commits, it fast-forwards the checkout. It does this only when the
   folder is on `main`, with no uncommitted changes to tracked files and no local commits. It never stashes,
   resets or merges. It waits while a listing is being generated or someone has the app open. Then it
@@ -12,7 +11,7 @@ main checkout, the folder the app runs from. Each run does at most one of these:
 - **Start:** if the app is not running, it starts it through the "AI-HQ Car App" task.
 
 Each run appends one line to `logs/car_app_update.log`. Problems reach the owner's ntfy topic
-(`MANAGER_NTFY_SERVER` / `MANAGER_NTFY_TOPIC` in `.env`) once per commit.
+(`NTFY_SERVER` / `NTFY_TOPIC` in `.env`) once per commit.
 """
 
 from __future__ import annotations
@@ -201,21 +200,21 @@ def report(result: Result, log_path: Path, notifier: Notifier, now: datetime) ->
     with log_path.open("a", encoding="utf-8") as log:
         log.write(f"{now.isoformat(timespec='seconds')} {result.action}: {result.detail}\n")
     if result.alert:
-        notifier.notify(f"car-app-update:{result.alert}", f"AI HQ: car app update {result.action}", result.detail)
+        notifier.notify(f"car-app-update:{result.alert}", f"Car app: update {result.action}", result.detail)
     elif result.action in HEALTHY:
         notifier.forget(set())
 
 
 def notifier_for(root: Path, data_dir: Path, environ: Mapping[str, str]) -> Notifier:
-    """The Development Manager's ntfy settings, with this updater's own once-only state."""
+    """The ntfy settings from `.env`, with this updater's own once-only state."""
     env_file = root / ".env"
     values = parse_env_file(env_file.read_text(encoding="utf-8")) if env_file.is_file() else {}
 
     def get(name: str, default: str = "") -> str:
         return (environ.get(name, "").strip() or values.get(name, "").strip() or default)
 
-    server = get("MANAGER_NTFY_SERVER", "https://ntfy.sh")
-    topic = get("MANAGER_NTFY_TOPIC") if server.startswith("https://") else ""
+    server = get("NTFY_SERVER", "https://ntfy.sh")
+    topic = get("NTFY_TOPIC") if server.startswith("https://") else ""
     folder = data_dir / "car_app"
     return Notifier(server, topic or None, folder / "notify_state.json", folder / "notifications.jsonl")
 
